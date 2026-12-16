@@ -243,9 +243,9 @@ export const assignBankDates = (payouts: ArchivedPayout[]): ArchivedPayout[] => 
 
   return payouts.map((payout) => {
     const day = byDay.get(payout.payoutDate) || [payout];
-    const unsuffixed = day.filter((item) => item.suffix === 0);
-    const candidates = unsuffixed.length > 0 ? unsuffixed : day;
-    const primary = candidates.reduce((best, item) => (item.net >= best.net ? item : best));
+    // The bank posts the largest payout on the payout date. A smaller same-day
+    // payout (often the unsuffixed one-charge file) clears the next business day.
+    const primary = day.reduce((best, item) => (item.net >= best.net ? item : best));
     const isPrimary = payout.payoutId === primary.payoutId;
     return {
       ...payout,
